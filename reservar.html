@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservar Turno - Kinesiovida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white text-slate-900">
+
+  <header class="max-w-6xl mx-auto p-6 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-400 flex items-center justify-center text-white font-bold">K</div>
+      <div>
+        <div class="font-extrabold text-lg">Kinesiovida</div>
+        <div class="text-sm text-slate-500">Rehabilitación • Fisioterapia • Bienestar</div>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-6 items-center">
+      <a href="index.html" class="text-slate-600 hover:text-slate-900 font-medium">Inicio</a>
+      <a href="sobre-nosotros.html" class="text-slate-600 hover:text-slate-900 font-medium">Sobre nosotros</a>
+  </header>
+
+  <main class="max-w-2xl mx-auto p-6">
+    <div class="bg-white rounded-2xl p-8 shadow">
+      <h1 class="text-2xl font-extrabold mb-4">Reservar turno</h1>
+      <p class="text-sm text-slate-600 mb-4">Complete el formulario y se abrirá su cliente de correo para enviar la reserva.</p>
+
+      <form id="reservaForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Nombre</label>
+          <input name="nombre" required class="mt-1 block w-full rounded-md border-2 border-black shadow-sm" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Email</label>
+          <input type="email" name="email" required class="mt-1 block w-full rounded-md border-2 border-black shadow-sm" />
+        </div>
+
+        <!-- Modificado: Fecha arriba y Horarios en fila horizontal debajo -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700">Fecha</label>
+            <input id="fechaInput" type="date" name="fecha" required min="2025-01-01" max="2060-12-31" class="mt-1 block w-full rounded-md border-2 border-black shadow-sm" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700">Hora</label>
+            <!-- horarios en fila horizontal -->
+            <div id="timeSlots" class="mt-2 flex gap-2 overflow-x-auto pb-1"></div>
+            <!-- input oculto para mantener compatibilidad con el envío y el script -->
+            <input type="hidden" name="hora" id="selectedHora" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Mensaje / Observaciones</label>
+          <textarea name="mensaje" rows="3" class="mt-1 block w-full rounded-md border-2 border-black shadow-sm"></textarea>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="submit" class="px-6 py-2 bg-sky-600 text-white rounded-full font-semibold shadow hover:bg-sky-700">Enviar por correo</button>
+          <!-- arreglo: enlace cerrado correctamente -->
+          <a href="masoterapia.html" class="text-sm text-slate-600 hover:underline">Ver servicios</a>
+        </div>
+      </form>
+
+      <!-- Banner de advertencia si no se reemplaza el correo destino -->
+      <div id="emailWarning" class="mt-4 text-sm text-red-600 hidden">
+        Atención: Reemplaza const DEST_EMAIL en el script por tu correo real para recibir reservas.
+      </div>
+      <div id="timeWarning" class="mt-4 text-sm text-red-600 hidden">
+        Seleccione un horario disponible.
+      </div>
+
+      <p class="text-xs text-slate-500 mt-3">Nota: Se abrirá tu cliente de correo para enviar la reserva. Si prefieres una solución automática (sin abrir el cliente), se necesita un backend o un servicio de formularios (Formspree, Netlify Forms, etc.).</p>
+    </div>
+  </main>
+
+  <script>
+  // Reemplaza este correo por el destinatario real OR configura FORMSPREE_ENDPOINT
+  // Opción A (recomendada sin servidor): crea una cuenta en Formspree y pega aquí tu endpoint
+  // Ejemplo de endpoint: https://formspree.io/f/abcdqwer
+  const FORMSPREE_ENDPOINT = ""; // <-- pega tu endpoint de Formspree aquí
+  const DEST_EMAIL = "siberfox10@gmail.com"; // fallback para abrir mailto si no configuras Formspree
+    const MIN_TIME = "08:00";
+    const MAX_TIME = "18:00";
+    const SLOT_MINUTES = 60; // intervalo en minutos (1 hora)
+
+    // Mostrar advertencia si NO hay Formspree configurado y el correo sigue siendo el de ejemplo o está vacío
+    if (!FORMSPREE_ENDPOINT && (!DEST_EMAIL || DEST_EMAIL.includes("ejemplo.com") || DEST_EMAIL.trim() === "")) {
+      const warn = document.getElementById('emailWarning');
+      if (warn) warn.classList.remove('hidden');
+    }
+
+    // Utilidades
+    function pad(n){ return n.toString().padStart(2,'0'); }
+    function timeToMinutes(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+    function minutesToTime(mins){ const h = Math.floor(mins/60); const m = mins%60; return `${pad(h)}:${pad(m)}`; }
+
+    // Generar botones de horarios entre MIN_TIME y MAX_TIME con intervalo SLOT_MINUTES
+    function generateTimeSlots() {
+      const container = document.getElementById('timeSlots');
+      container.innerHTML = '';
+      const start = timeToMinutes(MIN_TIME);
+      const end = timeToMinutes(MAX_TIME);
+      for (let t = start; t <= end - SLOT_MINUTES; t += SLOT_MINUTES) {
+        const timeStr = minutesToTime(t);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        // estilo tipo "chip" y mínimo ancho para verse bien en horizontal
+        btn.className = 'px-3 py-2 rounded-lg border text-sm bg-white hover:bg-slate-50 min-w-[80px] flex items-center justify-center';
+        btn.dataset.time = timeStr;
+        btn.textContent = timeStr;
+        btn.addEventListener('click', () => selectSlot(btn));
+        container.appendChild(btn);
+      }
+    }
+
+    // Selección de un botón (si no está reservado)
+    function selectSlot(btn) {
+      if (btn.classList.contains('opacity-50') || btn.disabled) return;
+      // desmarcar otros
+      document.querySelectorAll('#timeSlots button').forEach(b => b.classList.remove('bg-sky-600','text-white','ring-2'));
+      btn.classList.add('bg-sky-600','text-white','ring-2');
+      const selectedHora = document.getElementById('selectedHora');
+      selectedHora.value = btn.dataset.time;
+      // ocultar advertencia
+      const tw = document.getElementById('timeWarning'); if (tw) tw.classList.add('hidden');
+    }
+
+    // Cargar reservas para una fecha desde localStorage y marcar botones como reservados
+    function loadReservedForDate(dateStr) {
+      const key = 'reservas_' + dateStr;
+      const reserved = JSON.parse(localStorage.getItem(key) || '[]');
+      document.querySelectorAll('#timeSlots button').forEach(b => {
+        if (reserved.includes(b.dataset.time)) {
+          b.classList.add('opacity-50');
+          b.disabled = true;
+          b.title = 'Reservado';
+        } else {
+          b.classList.remove('opacity-50');
+          b.disabled = false;
+          b.title = '';
+        }
+      });
+      // limpiar selección anterior
+      document.getElementById('selectedHora').value = '';
+      document.querySelectorAll('#timeSlots button').forEach(b => b.classList.remove('bg-sky-600','text-white','ring-2'));
+    }
+
+    // Cuando cambia la fecha, recargar los horarios reservados
+    document.getElementById('fechaInput').addEventListener('change', function() {
+      const d = this.value;
+      if (!d) return;
+      loadReservedForDate(d);
+    });
+
+    // Escuchar cambios en localStorage desde otras pestañas/ventanas para sincronizar reservas
+    window.addEventListener('storage', function(e) {
+      if (!e.key) return;
+      if (e.key.startsWith('reservas_')) {
+        const currentDate = document.getElementById('fechaInput').value;
+        // si la clave que cambió corresponde a la fecha seleccionada, recargar
+        if (currentDate && e.key === 'reservas_' + currentDate) {
+          loadReservedForDate(currentDate);
+        }
+      }
+    });
+
+    // Generar slots al cargar la página
+    generateTimeSlots();
+    // Si ya hay fecha, cargar reservas de esa fecha (por si el usuario regresa)
+    const fechaInit = document.getElementById('fechaInput').value;
+    if (fechaInit) loadReservedForDate(fechaInit);
+
+    document.getElementById('reservaForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const f = e.target;
+      const nombre = f.nombre.value.trim();
+      const email = f.email.value.trim();
+      const fecha = f.fecha.value;
+      const hora = f.hora.value; // ahora viene del input hidden #selectedHora
+      const mensaje = f.mensaje.value.trim();
+
+      // Validar que haya seleccionado un horario
+      if (!hora) {
+        const tw = document.getElementById('timeWarning');
+        if (tw) tw.classList.remove('hidden');
+        return;
+      }
+
+      // Persistir la reserva en localStorage (se bloquea el horario para esa fecha)
+      if (fecha) {
+        const key = 'reservas_' + fecha;
+        const reserved = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!reserved.includes(hora)) {
+          reserved.push(hora);
+          localStorage.setItem(key, JSON.stringify(reserved));
+        }
+        // actualizar UI para la fecha actual
+        loadReservedForDate(fecha);
+      }
+
+      const subject = encodeURIComponent("Reserva - Kinesiovida: " + nombre);
+      const bodyLines = [
+        "Nombre: " + nombre,
+        "Email del cliente: " + email,
+        "Fecha: " + fecha,
+        "Hora: " + hora,
+        "Mensaje: " + mensaje
+      ];
+      const body = encodeURIComponent(bodyLines.join("\n"));
+
+      const mailto = `mailto:${encodeURIComponent(DEST_EMAIL)}?subject=${subject}&body=${body}`;
+
+      // Si está configurado Formspree, intentamos enviar por POST directamente (sin abrir cliente)
+      if (FORMSPREE_ENDPOINT) {
+        const payload = {
+          nombre,
+          email,
+          fecha,
+          hora,
+          mensaje,
+          source: 'kinesiovida_reserva'
+        };
+
+        fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }).then(async (res) => {
+          if (res.ok) {
+            // respuesta correcta
+            alert('Reserva enviada correctamente. Gracias.');
+            f.reset();
+            // actualizar UI: cargar reservas para la fecha actual
+            if (fecha) loadReservedForDate(fecha);
+          } else {
+            // intentar leer mensaje de error y fallback a mailto
+            const data = await res.json().catch(()=> ({}));
+            console.error('Formspree error', res.status, data);
+            alert('No se pudo enviar automáticamente. Se abrirá tu cliente de correo.');
+            window.location.href = mailto;
+          }
+        }).catch((err) => {
+          console.error('Error enviando a Formspree:', err);
+          alert('Error enviando la reserva automáticamente. Se abrirá tu cliente de correo.');
+          window.location.href = mailto;
+        });
+
+        return; // ya manejamos el envío (o hicimos fallback dentro del catch)
+      }
+
+      // Fallback: abrir cliente de correo (mailto)
+      window.location.href = mailto;
+    });
+  </script>
+
+  <footer class="border-t mt-8 py-6 text-sm text-slate-500 text-center">
+    © Kinesiovida 2025. Todos los derechos reservados.
+  </footer>
+
+</body>
+</html>

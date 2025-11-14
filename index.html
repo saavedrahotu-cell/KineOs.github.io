@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KineOs - KineOs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white text-slate-900">
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto p-6 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-400 flex items-center justify-center text-white font-bold">K</div>
+      <div>
+        <div class="font-extrabold text-lg">KineOs</div>
+        <div class="text-sm text-slate-500">KineOs • Rehabilitación • Bienestar</div>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-6 items-center">
+      <a href="#services" class="text-slate-600 hover:text-slate-900 font-medium">Servicios</a>
+      <a href="sobre-nosotros.html" class="text-slate-600 hover:text-slate-900 font-medium">Sobre nosotros</a>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto p-6 grid gap-8 grid-cols-1 lg:grid-cols-3">
+
+    <!-- Hero + Servicios + Testimonios -->
+    <section class="lg:col-span-2">
+      <div class="bg-white rounded-2xl p-8 shadow">
+        <h1 class="text-3xl sm:text-4xl font-extrabold mb-3">Recuperá tu movimiento. Recuperá tu vida.</h1>
+        <p class="text-slate-600 mb-6">Atención personalizada en rehabilitación deportiva, fisioterapia, masoterapia y prevención de lesiones. Profesionales con formación y enfoque humano que te acompañan en cada paso.</p>
+
+        <!-- Botones principales -->
+        <div class="flex gap-3 flex-wrap mb-8">
+          <a href="#services" class="px-4 py-2 border-2 border-emerald-400 text-emerald-600 rounded-full font-semibold">Ver servicios</a>
+        </div>
+
+        <!-- Servicios -->
+         <div class="grid gap-4 sm:grid-cols-2" id="services">
+          
+          <a href="rehabilitacion.html" class="p-4 rounded-xl border bg-gradient-to-b from-white to-slate-50 flex items-start gap-4 hover:shadow-lg transition">
+            <div class="w-14 h-14 rounded-lg bg-sky-100 flex items-center justify-center font-bold text-sky-600">RD</div>
+            <div>
+              <h4 class="font-bold">Rehabilitación deportiva</h4>
+              <p class="text-sm text-slate-500">Planes para volver al deporte con seguridad y progresión.</p>
+            </div>
+          </a>
+
+          <a href="fisioterapia.html" class="p-4 rounded-xl border bg-gradient-to-b from-white to-slate-50 flex items-start gap-4 hover:shadow-lg transition">
+            <div class="w-14 h-14 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600">F</div>
+            <div>
+              <h4 class="font-bold">Fisioterapia</h4>
+              <p class="text-sm text-slate-500">Tratamientos enfocados en el dolor, la movilidad y la funcionalidad.</p>
+            </div>
+          </a>
+
+          <a href="masoterapia.html" class="p-4 rounded-xl border bg-gradient-to-b from-white to-slate-50 flex items-start gap-4 hover:shadow-lg transition">
+            <div class="w-14 h-14 rounded-lg bg-sky-100 flex items-center justify-center font-bold text-sky-600">M</div>
+            <div>
+              <h4 class="font-bold">Masoterapia</h4>
+              <p class="text-sm text-slate-500">Alivio muscular, mejora de la circulación y recuperación.</p>
+            </div>
+          </a>
+
+          <a href="posturales.html" class="p-4 rounded-xl border bg-gradient-to-b from-white to-slate-50 flex items-start gap-4 hover:shadow-lg transition">
+            <div class="w-14 h-14 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600">P</div>
+            <div>
+              <h4 class="font-bold">RPG</h4>
+              <p class="text-sm text-slate-500">Reducacion postural global .</p>
+            </div>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Aside -->
+    <aside class="space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow">
+        <h3 class="font-bold text-lg mb-2">Sobre nosotros</h3>
+        <p class="text-sm text-slate-600">Equipo de kinesiólogos con formación universitaria y especializaciones en rehabilitación deportiva y terapias manuales.</p>
+        <a href="sobre-nosotros.html" class="mt-3 inline-block px-4 py-2 bg-emerald-500 text-white rounded-full font-semibold hover:bg-emerald-600 transition">Ver más</a>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow text-center">
+        <img src="placeholder-clinic.jpg" alt="Consultorio" class="w-full rounded-lg mb-3" />
+        <div class="text-sm text-slate-500">Consultorio moderno con luz natural</div>
+      </div>
+
+      <a href="reservar.html" class="block bg-sky-600 text-white rounded-2xl p-6 text-center font-semibold shadow hover:bg-sky-700 transition">Reservá tu turno</a>
+
+      <!-- Nuevo: tarjeta con QR para la página -->
+      <div class="bg-white rounded-2xl p-6 shadow text-center">
+        <h3 class="font-bold text-lg mb-2">QR para esta página</h3>
+        <canvas id="qr" class="mx-auto mb-3"></canvas>
+        <div class="text-sm text-slate-500 mb-3">Escaneá para abrir esta página en tu móvil.</div>
+        <div class="flex justify-center gap-2">
+          <button id="downloadQrBtn" class="px-4 py-2 bg-emerald-500 text-white rounded-full font-semibold hover:bg-emerald-600 transition">Descargar QR</button>
+          <button id="refreshQrBtn" class="px-4 py-2 border rounded-full">Actualizar</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Comentarios -->
+  <section class="max-w-6xl mx-auto p-6">
+    <div class="bg-white rounded-2xl p-6 shadow border border-slate-200">
+      <h2 class="text-xl font-semibold mb-2">Comentarios</h2>
+      <form id="commentForm" class="space-y-3">
+        <input id="commentName" placeholder="Tu nombre" class="w-full rounded-md border px-3 py-2 text-slate-800" />
+        <textarea id="commentText" rows="3" placeholder="Dejá tu comentario..." class="w-full rounded-md border px-3 py-2 text-slate-800"></textarea>
+
+        <!-- Nuevo: control de calificación de 1 a 5 -->
+        <div class="flex items-center gap-3">
+          <div class="text-sm text-slate-700">Calificá:</div>
+          <div id="ratingStars" class="flex gap-1">
+            <button type="button" class="rating-btn text-2xl text-slate-300 hover:text-yellow-400" data-value="1" aria-label="1 estrella">★</button>
+            <button type="button" class="rating-btn text-2xl text-slate-300 hover:text-yellow-400" data-value="2" aria-label="2 estrellas">★</button>
+            <button type="button" class="rating-btn text-2xl text-slate-300 hover:text-yellow-400" data-value="3" aria-label="3 estrellas">★</button>
+            <button type="button" class="rating-btn text-2xl text-slate-300 hover:text-yellow-400" data-value="4" aria-label="4 estrellas">★</button>
+            <button type="button" class="rating-btn text-2xl text-slate-300 hover:text-yellow-400" data-value="5" aria-label="5 estrellas">★</button>
+          </div>
+          <input id="commentRating" type="hidden" value="0" />
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="submit" class="px-4 py-2 bg-sky-600 text-white rounded-full">Enviar</button>
+          <div class="text-sm text-slate-500">Se muestran los 5 comentarios más recientes.</div>
+        </div>
+      </form>
+
+      <!-- Cambiado: lista de comentarios ahora horizontal -->
+      <ul id="commentsList" class="mt-4 flex gap-3 overflow-x-auto pb-2"></ul>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t mt-8 py-6 text-sm text-slate-500 text-center">
+    © KineOs 2025. Todos los derechos reservados.
+  </footer>
+
+  <script>
+(function(){
+  // Cambiado: key de localStorage para reflejar la nueva marca
+  const KEY = 'KineOs_comments';
+  const form = document.getElementById('commentForm');
+  const nameInput = document.getElementById('commentName');
+  const textInput = document.getElementById('commentText');
+  const list = document.getElementById('commentsList');
+
+  // Nuevo: rating elements
+  const ratingInput = document.getElementById('commentRating');
+  const ratingStars = document.getElementById('ratingStars');
+  let currentRating = Number(ratingInput.value) || 0;
+
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch(e){ return []; } }
+  function save(arr){ localStorage.setItem(KEY, JSON.stringify(arr)); }
+
+  // Actualiza UI de estrellas (rellenas hasta n)
+  function updateRatingUI(n){
+    currentRating = n || 0;
+    ratingInput.value = currentRating;
+    Array.from(ratingStars.querySelectorAll('.rating-btn')).forEach(btn => {
+      const v = Number(btn.getAttribute('data-value'));
+      btn.classList.toggle('text-yellow-400', v <= currentRating);
+      btn.classList.toggle('text-slate-300', v > currentRating);
+    });
+  }
+
+  // Clicks en estrella para seleccionar calificación
+  ratingStars.addEventListener('click', function(e){
+    const btn = e.target.closest('.rating-btn');
+    if(!btn) return;
+    const v = Number(btn.getAttribute('data-value')) || 0;
+    // si clickeás la misma estrella, deselecciona (opcional)
+    updateRatingUI(v === currentRating ? 0 : v);
+  });
+
+  function render(){
+    const items = load();
+    list.innerHTML = items.map(c => {
+      const date = new Date(c.date).toLocaleString();
+      const rating = Number(c.rating) || 0;
+      // generar estrellas visibles en el comentario
+      let stars = '';
+      for(let i=1;i<=5;i++){
+        stars += `<span class="text-${i<=rating ? 'yellow-400' : 'slate-300'}">★</span>`;
+      }
+      return `<li class="min-w-[220px] flex-shrink-0 p-3 bg-slate-50 rounded-md border"><div class="flex items-center justify-between"><div class="text-sm font-semibold text-slate-800">${escapeHtml(c.name)}</div><div class="text-sm">${stars}</div></div><div class="text-sm text-slate-700 mt-1 whitespace-pre-wrap">${escapeHtml(c.text)}</div><div class="text-xs text-slate-500 mt-2">${date}</div></li>`;
+    }).join('');
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = (nameInput.value || 'Anónimo').trim();
+    const text = (textInput.value || '').trim();
+    const rating = Number(ratingInput.value) || 0;
+    if(!text) return;
+    const items = load();
+    items.unshift({ name, text, rating, date: new Date().toISOString() });
+    items.splice(5);
+    save(items);
+    nameInput.value = name === 'Anónimo' ? '' : name;
+    textInput.value = '';
+    updateRatingUI(0); // reset rating UI
+    render();
+  });
+
+  // inicializar UI y renderizar
+  updateRatingUI(0);
+  render();
+})();
+</script>
+
+  <!-- scripts: añadimos librería QRious y el init del QR -->
+  <!-- Cargar QRious (librería pequeña para generar QR en canvas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <!-- Inicializador del QR (usa la librería cargada y el canvas agregado) -->
+  <script>
+  (function(){
+    const canvas = document.getElementById('qr');
+    const downloadBtn = document.getElementById('downloadQrBtn');
+    const refreshBtn = document.getElementById('refreshQrBtn');
+    if(!canvas || !window.QRious) return;
+
+    // tamaño del QR (ajustable)
+    const size = 160;
+
+    // crear instancia QRious
+    const qr = new QRious({
+      element: canvas,
+      value: window.location.href,
+      size: size,
+      level: 'H', // nivel de corrección de errores
+      background: 'white',
+      foreground: '#0ea5a4' // color similar a emerald-500
+    });
+
+    // descargar PNG
+    if(downloadBtn){
+      downloadBtn.addEventListener('click', function(){
+        try{
+          const data = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = data;
+          a.download = 'kineos-qr.png';
+          a.click();
+        }catch(e){}
+      });
+    }
+
+    // refrescar (re-genera el QR con la URL actual)
+    if(refreshBtn){
+      refreshBtn.addEventListener('click', function(){
+        qr.value = window.location.href;
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
